@@ -45,15 +45,25 @@
   }
   var m = p.get("m"), s = num("s", 99999999), l = num("l", 199), sc = num("sc", 99999999);
   var ok = (m === "d" || m === "c" || m === "w") && s >= 1 && (m === "w" || l >= 1);
+  // a score that is present but not a plain number is a broken link (the game refuses it too); a missing score is fine
+  if (p.get("sc") !== null && sc < 0) ok = false;
+  // a Weekly link names its week's Monday: a real date (yyyyMMdd, 2000-2100) that falls on a Monday, as the game checks
+  if (ok && m === "w") {
+    var y = Math.floor(s / 10000), mo = Math.floor(s / 100) % 100, dd = s % 100;
+    var dt = new Date(Date.UTC(y, mo - 1, dd));
+    ok = s > 20000101 && s < 21000101 && dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === dd && dt.getUTCDay() === 1;
+  }
   if (!ok) {
     document.getElementById("ok").style.display = "none";
     document.getElementById("bad").style.display = "block";
     return;
   }
   if (sc < 0) sc = 0;
-  document.getElementById("what").textContent = m === "w" ? "This week's Weekly Challenge" : "Level " + l;
+  // the game never flies a boss level in a link: it moves it down one (Level 50 is flown as Level 49)
+  if (m !== "w" && l % 10 === 0) l--;
+  document.getElementById("what").textContent = m === "w" ? "Weekly Challenge" : "Level " + l;
   document.getElementById("score").textContent = sc > 0 ? sc.toLocaleString("en-US") : "Be the first!";
-  var q = "m=" + m + "&s=" + s + (m === "w" ? "" : "&l=" + l) + "&sc=" + sc;
+  var q = "m=" + m + "&s=" + s + (m === "w" ? "" : "&l=" + l) + "&sc=" + sc;   // l already moved down, same level the game flies
   document.getElementById("open").href = "foldfighters://c?" + q;
 })();
 </script>
