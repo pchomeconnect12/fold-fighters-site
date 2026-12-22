@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fold Fighters: Friend Challenge</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 18px; line-height: 1.5; color: #fff; background: linear-gradient(#1d4ed8, #0b1d3a) fixed; min-height: 100vh; box-sizing: border-box; text-align: center; }
+  h1 { font-size: 1.9em; margin: 0.3em 0; color: #ffd23f; letter-spacing: 0.02em; }
+  .card { background: rgba(255,255,255,0.1); border-radius: 18px; padding: 18px; margin: 22px 0; }
+  .score { font-size: 2.2em; font-weight: 800; margin: 4px 0; }
+  .btn { display: block; padding: 16px; margin: 14px 0; border-radius: 16px; font-weight: 800; font-size: 1.15em; text-decoration: none; }
+  .play { background: #ffd23f; color: #0b1d3a; }
+  .store { background: #fff; color: #1d4ed8; }
+  .small { font-size: 0.9em; opacity: 0.85; }
+  .bad { display: none; }
+</style>
+</head>
+<body>
+<h1>FRIEND CHALLENGE</h1>
+<p>A friend challenged you in <strong>Fold Fighters</strong>, the paper-plane arcade shooter for iPhone and iPad.</p>
+
+<div class="card" id="ok">
+  <div id="what">Level</div>
+  <div class="small">Score to beat</div>
+  <div class="score" id="score">0</div>
+</div>
+<p class="bad" id="bad">This challenge link looks broken. You can still play the game!</p>
+
+<a class="btn play" id="open" href="foldfighters://open">Open in Fold Fighters</a>
+<a class="btn store" href="https://apps.apple.com/app/id6846250440">Get Fold Fighters on the App Store</a>
+<p class="small">Already have the game? Tap "Open in Fold Fighters". New to it? Get it free, open this link again and fly the same level.</p>
+<p class="small"><a style="color:#fff" href="../">Privacy and support</a></p>
+
+<script>
+// The link carries only the mode, a seed, a level and a score (nothing about the player). Every part is checked the same way the game checks it.
+(function () {
+  var p = new URLSearchParams(location.search);
+  function num(k, max) {
+    var v = p.get(k);
+    if (v === null || !/^[0-9]{1,9}$/.test(v)) return -1;
+    var n = parseInt(v, 10);
+    return n > max ? -1 : n;
+  }
+  var m = p.get("m"), s = num("s", 99999999), l = num("l", 199), sc = num("sc", 99999999);
+  var ok = (m === "d" || m === "c" || m === "w") && s >= 1 && (m === "w" || l >= 1);
+  if (!ok) {
+    document.getElementById("ok").style.display = "none";
+    document.getElementById("bad").style.display = "block";
+    return;
+  }
+  if (sc < 0) sc = 0;
+  document.getElementById("what").textContent = m === "w" ? "This week's Weekly Challenge" : "Level " + l;
+  document.getElementById("score").textContent = sc > 0 ? sc.toLocaleString("en-US") : "Be the first!";
+  var q = "m=" + m + "&s=" + s + (m === "w" ? "" : "&l=" + l) + "&sc=" + sc;
+  document.getElementById("open").href = "foldfighters://c?" + q;
+})();
+</script>
+</body>
+</html>
